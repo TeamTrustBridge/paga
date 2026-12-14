@@ -1,23 +1,44 @@
-# Documentation site
+# Documentation
 
-This directory is the home of the documentation website for the Paga Engine
-SDKs.
+This directory documents the documentation pipeline for the Paga Engine SDKs.
+The generated sites themselves live in one repository per SDK, so they can be
+published to GitHub Pages independently of the monorepo.
 
-It is built and published with GitHub Pages, so the documentation lives in the
-repository next to the code it describes.
+## Source of truth
 
-## Structure
+- **`data/operations.json`** — the shared dataset: 50 operations and 9 webhooks,
+  with per-language method names and examples for Python, TypeScript and Rust.
+- **[Paga's developer documentation](https://developer-docs.paga.com/)** — the
+  source of truth for API semantics (endpoints, hash fields, required
+  parameters, error codes). Keep the dataset aligned with it.
 
-- `index.md` — the landing page, generated from this README.
-- `guides/` — longer, task-shaped guides (accepting payments, paying out,
-  managing accounts).
-- `reference/` — the API reference, generated from the SDK sources.
+The API reference pages for each SDK are generated from the dataset by
+`tools/build-docs.mjs`, using the build-time highlighter in `tools/highlight.mjs`.
+The output is plain HTML, CSS and JavaScript: no client-side rendering, no
+external assets and no runtime dependencies.
 
-## Building
+## Sites and repositories
 
-The site is published automatically from `main` by GitHub Actions. To preview
-it locally, serve this directory with any static file server:
+| SDK | Documentation site | Source repository |
+| --- | --- | --- |
+| Python | <https://teamtrustbridge.github.io/paga-python-docs/> | [paga-python-docs](https://github.com/TeamTrustBridge/paga-python-docs) |
+| TypeScript | <https://teamtrustbridge.github.io/paga-ts-docs/> | [paga-ts-docs](https://github.com/TeamTrustBridge/paga-ts-docs) |
+| Rust | <https://teamtrustbridge.github.io/paga-rs-docs/> | [paga-rs-docs](https://github.com/TeamTrustBridge/paga-rs-docs) |
+
+Each repository commits its generated site under `docs/` and publishes it with
+a GitHub Actions `Docs` workflow (on push, weekly and on demand).
+
+## Building and publishing
+
+From the monorepo root:
 
 ```bash
-python3 -m http.server --directory docs 8000
+tools/publish-docs.sh            # build and commit all three sites
+tools/publish-docs.sh python     # build and commit one site
+```
+
+To preview a generated site locally:
+
+```bash
+python3 -m http.server --directory paga-python-docs/docs 8000
 ```
