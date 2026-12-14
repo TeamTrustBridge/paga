@@ -2013,5 +2013,525 @@
         }
       }
     }
+  ],
+  "codes": [
+    {
+      "id": "business",
+      "title": "Business API response codes",
+      "field": "responseCode",
+      "description": "Every Business API response carries a responseCode. 0 means success; look up every other code before you act — some mean pending or unknown, not failed.",
+      "groups": [
+        {
+          "id": "success",
+          "title": "Success",
+          "codes": [
+            {
+              "value": "0",
+              "name": "SUCCESS",
+              "meaning": "Success",
+              "action": "The transaction was processed."
+            },
+            {
+              "value": "1",
+              "name": "BULK_PARTIAL_SUCCESS",
+              "meaning": "Bulk money transfer: partial success, or empty request",
+              "action": "Treat as success, but go through the items in the response to see which transfers failed."
+            }
+          ]
+        },
+        {
+          "id": "pending",
+          "title": "Pending",
+          "codes": [
+            {
+              "value": "3",
+              "name": "PENDING",
+              "meaning": "Pending",
+              "action": "The transaction is still processing. Check the transaction status, or for money transfers wait for the notification at your statusCallbackUrl."
+            }
+          ]
+        },
+        {
+          "id": "unknown-outcome",
+          "title": "Unknown outcome — check the status first",
+          "codes": [
+            {
+              "value": "-1",
+              "name": "UNKNOWN_ERROR",
+              "meaning": "Unknown error",
+              "action": "**Don't ask your customer to retry.** The request failed, but the transfer may have succeeded. Check the transaction status with the original reference number. For money transfers, you can also wait for the notification."
+            },
+            {
+              "value": "105",
+              "name": "DUPLICATE_REFERENCE",
+              "meaning": "Duplicate reference",
+              "action": "**Don't retry.** Paga has already logged this transaction. Check its status with the reference number, or for money transfers, wait for the notification."
+            },
+            {
+              "value": "135",
+              "name": "UNKNOWN_REFERENCE_NUMBER",
+              "meaning": "Unknown reference number",
+              "action": "The transaction may have been dropped by validation, or hasn't synced yet. Resubmit it straight away with the exact same reference number. If Paga returns a validation error, such as Invalid Amount, ask your customer to fix it. If it returns 105 Duplicate reference, the transaction exists, so check its status."
+            }
+          ]
+        },
+        {
+          "id": "service-and-integration",
+          "title": "Service and integration",
+          "codes": [
+            {
+              "value": "-2",
+              "name": "UNSUPPORTED_OPERATION",
+              "meaning": "Unsupported operation",
+              "action": "Integration error. Check the API documentation for the supported methods."
+            },
+            {
+              "value": "2",
+              "name": "BULK_ALL_FAILED",
+              "meaning": "Bulk money transfer: all failed",
+              "action": "System or operation error. Safe to ask your customer to retry with a new reference number."
+            },
+            {
+              "value": "109",
+              "name": "AIRTIME_ERROR",
+              "meaning": "Buy airtime error",
+              "action": "Service-specific error. Safe to retry with a new reference number."
+            },
+            {
+              "value": "132",
+              "name": "INVALID_PROCESS_CHANNEL",
+              "meaning": "Invalid process channel",
+              "action": "Integration error. The channel isn't permitted for this operation."
+            }
+          ]
+        },
+        {
+          "id": "validation",
+          "title": "Validation",
+          "codes": [
+            {
+              "value": "-9",
+              "name": "INVALID_PROCESS_TYPE",
+              "meaning": "Invalid process type",
+              "action": "Validation error. Check the payload requirements."
+            },
+            {
+              "value": "-8",
+              "name": "MISSING_PROCESS_TYPE",
+              "meaning": "Missing process type",
+              "action": "Validation error. Check the payload requirements."
+            },
+            {
+              "value": "-4",
+              "name": "MISSING_REFERENCE_NUMBER",
+              "meaning": "Missing reference number",
+              "action": "Validation error. Make sure referenceNumber is sent."
+            },
+            {
+              "value": "-3",
+              "name": "INVALID_BULK_OPERATION_SIZE",
+              "meaning": "Invalid bulk operation size",
+              "action": "Validation error. Check the bulk limits and retry."
+            },
+            {
+              "value": "116",
+              "name": "INVALID_AMOUNT",
+              "meaning": "Invalid amount",
+              "action": "Validation error. Check for negative numbers, invalid formats or missing decimals."
+            },
+            {
+              "value": "117",
+              "name": "MISSING_PARAMETER",
+              "meaning": "Missing required parameter",
+              "action": "Validation error. Review the documentation for the specific endpoint."
+            },
+            {
+              "value": "123",
+              "name": "INVALID_PHONE_NUMBER",
+              "meaning": "Invalid phone number",
+              "action": "Validation error. Check the length and the country code."
+            },
+            {
+              "value": "124",
+              "name": "INVALID_FIRST_NAME",
+              "meaning": "Invalid first name",
+              "action": "Validation error. Make sure there are no special characters or numbers."
+            },
+            {
+              "value": "125",
+              "name": "INVALID_LAST_NAME",
+              "meaning": "Invalid last name",
+              "action": "Validation error. Make sure there are no special characters or numbers."
+            },
+            {
+              "value": "126",
+              "name": "INVALID_USERNAME",
+              "meaning": "Invalid username",
+              "action": "Validation error. Check the username rules."
+            },
+            {
+              "value": "127",
+              "name": "INVALID_EMAIL",
+              "meaning": "Invalid email",
+              "action": "Validation error. Check the email format."
+            },
+            {
+              "value": "130",
+              "name": "INVALID_NAME",
+              "meaning": "Invalid name",
+              "action": "Validation error. The name format was rejected."
+            },
+            {
+              "value": "134",
+              "name": "INVALID_DATE_OF_BIRTH",
+              "meaning": "Invalid date of birth",
+              "action": "Validation error. Check the date format, such as YYYY-MM-DD, and the age rules."
+            },
+            {
+              "value": "140",
+              "name": "REFERENCE_NUMBER_TOO_LONG",
+              "meaning": "Reference number exceeds the maximum length of 50 characters",
+              "action": "Validation error. Shorten or regenerate the reference number."
+            }
+          ]
+        },
+        {
+          "id": "limits-and-balance",
+          "title": "Limits and balance",
+          "codes": [
+            {
+              "value": "136",
+              "name": "EXCEEDS_TRANSACTION_LIMIT",
+              "meaning": "Exceeds transaction limit",
+              "action": "Limit error. The requested amount is too high."
+            },
+            {
+              "value": "137",
+              "name": "BELOW_MINIMUM",
+              "meaning": "Below minimum transaction limit",
+              "action": "Limit error. The requested amount is too low."
+            },
+            {
+              "value": "138",
+              "name": "EXCEEDS_ACCOUNT_LIMIT",
+              "meaning": "Exceeds account limit",
+              "action": "Limit error. The account has reached a velocity or volume cap."
+            },
+            {
+              "value": "139",
+              "name": "INSUFFICIENT_BALANCE",
+              "meaning": "Insufficient balance",
+              "action": "Balance error. Fund the source account before retrying."
+            }
+          ]
+        },
+        {
+          "id": "destination-account",
+          "title": "Destination account",
+          "codes": [
+            {
+              "value": "4",
+              "name": "INVALID_ACCOUNT_NUMBER",
+              "meaning": "Deposit to bank: invalid account number",
+              "action": "Destination error. Ask your customer to check the account number."
+            },
+            {
+              "value": "101",
+              "name": "INVALID_BANK",
+              "meaning": "Invalid bank",
+              "action": "Destination error. The bank code or UUID isn't recognised."
+            },
+            {
+              "value": "103",
+              "name": "DISABLED_ACCOUNT",
+              "meaning": "Disabled or inactive account",
+              "action": "Destination error. The receiving account can't accept funds."
+            },
+            {
+              "value": "107",
+              "name": "INVALID_RECIPIENT_ACCOUNT",
+              "meaning": "Invalid recipient account",
+              "action": "Destination error. Ask your customer to check the recipient's details."
+            },
+            {
+              "value": "114",
+              "name": "INVALID_ACCOUNT",
+              "meaning": "Invalid account",
+              "action": "Destination error. The account is invalid or closed."
+            },
+            {
+              "value": "115",
+              "name": "INVALID_BANK_ACCOUNT",
+              "meaning": "Invalid bank account",
+              "action": "Destination error. The account is invalid or closed."
+            },
+            {
+              "value": "133",
+              "name": "DESTINATION_BANK_NOT_FOUND",
+              "meaning": "Can't find destination bank",
+              "action": "Destination error. The bank might be offline or delisted."
+            }
+          ]
+        },
+        {
+          "id": "identity-and-access",
+          "title": "Identity and access",
+          "codes": [
+            {
+              "value": "104",
+              "name": "INVALID_PRINCIPAL",
+              "meaning": "Invalid principal in use",
+              "action": "Authentication error. Check your API credentials or user context."
+            },
+            {
+              "value": "106",
+              "name": "INVALID_SOURCE_OF_FUNDS",
+              "meaning": "Invalid source of funds",
+              "action": "Identity error. The specified funding source isn't allowed."
+            },
+            {
+              "value": "108",
+              "name": "INVALID_ORGANISATION_USER",
+              "meaning": "Invalid organisation user",
+              "action": "Identity error. Check user permissions."
+            },
+            {
+              "value": "110",
+              "name": "INVALID_ORGANISATION",
+              "meaning": "Invalid organisation",
+              "action": "Identity error. Check your merchant or organisation configuration."
+            },
+            {
+              "value": "111",
+              "name": "INVALID_CUSTOMER",
+              "meaning": "Invalid customer",
+              "action": "Identity error. The customer profile can't be verified."
+            },
+            {
+              "value": "112",
+              "name": "INVALID_BILLER",
+              "meaning": "Invalid biller name, or the biller service doesn't exist",
+              "action": "Identity error. The biller might be decommissioned or misspelled."
+            },
+            {
+              "value": "113",
+              "name": "INVALID_USER",
+              "meaning": "Invalid user",
+              "action": "Identity error. The user profile can't be verified."
+            },
+            {
+              "value": "118",
+              "name": "INVALID_USER_IDENTIFIER",
+              "meaning": "Invalid user identifier",
+              "action": "Identity error. Check the format of the ID you're sending."
+            },
+            {
+              "value": "119",
+              "name": "INVALID_PROCESS",
+              "meaning": "Invalid process",
+              "action": "Identity or system error. The requested workflow is invalid."
+            },
+            {
+              "value": "129",
+              "name": "LOCKED_USER_ACCOUNT",
+              "meaning": "Locked user account",
+              "action": "Security error. The account needs unlocking by Paga support."
+            },
+            {
+              "value": "131",
+              "name": "INVALID_MERCHANT",
+              "meaning": "Invalid merchant",
+              "action": "Identity error. The merchant account can't be verified."
+            }
+          ]
+        },
+        {
+          "id": "customer-profile-and-kyc",
+          "title": "Customer profile and KYC",
+          "codes": [
+            {
+              "value": "120",
+              "name": "PHOTO_ALREADY_SET",
+              "meaning": "Photo already set",
+              "action": "User profile error. An existing photo can't be overwritten with this flow."
+            },
+            {
+              "value": "121",
+              "name": "INVALID_IMAGE_TYPE",
+              "meaning": "Invalid image type",
+              "action": "User profile error. Make sure the image is a supported format, such as JPG or PNG."
+            },
+            {
+              "value": "122",
+              "name": "INVALID_IDENTIFICATION_DETAILS",
+              "meaning": "Invalid identification details",
+              "action": "KYC error. The ID details don't match, or are invalid."
+            },
+            {
+              "value": "128",
+              "name": "EMAIL_ALREADY_EXISTS",
+              "meaning": "Email already exists",
+              "action": "User profile error. Ask your customer to log in or use a different email."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "collect",
+      "title": "Collect API status codes",
+      "field": "statusCode",
+      "description": "Collect API operations report a statusCode as a string. \"0\" means success.",
+      "groups": [
+        {
+          "id": "collect-status",
+          "title": "statusCode values",
+          "codes": [
+            {
+              "value": "0",
+              "name": "SUCCESS",
+              "meaning": "SUCCESS",
+              "action": ""
+            },
+            {
+              "value": "1",
+              "name": "IN_PROCESS",
+              "meaning": "IN_PROCESS",
+              "action": ""
+            },
+            {
+              "value": "2",
+              "name": "PARTIAL_PAYMENT",
+              "meaning": "PARTIAL_PAYMENT",
+              "action": ""
+            },
+            {
+              "value": "-1",
+              "name": "SYSTEM_ERROR",
+              "meaning": "SYSTEM_ERROR",
+              "action": ""
+            },
+            {
+              "value": "-2",
+              "name": "REQUEST_EXPIRED",
+              "meaning": "REQUEST_EXPIRED",
+              "action": ""
+            },
+            {
+              "value": "-3",
+              "name": "REQUEST_CANCELLED",
+              "meaning": "REQUEST_CANCELLED",
+              "action": ""
+            },
+            {
+              "value": "114",
+              "name": "FAILED",
+              "meaning": "FAILED",
+              "action": ""
+            },
+            {
+              "value": "115",
+              "name": "FAILED_NON_REFUNDABLE",
+              "meaning": "FAILED",
+              "action": ""
+            },
+            {
+              "value": "121",
+              "name": "NOT_FOUND",
+              "meaning": "NOT FOUND",
+              "action": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mandate",
+      "title": "Direct Debit mandate status codes",
+      "field": "statusCode",
+      "description": "Use ProcessStatusId from Check mandate status to decide whether to charge; data.statusCode stays \"1\" / \"pending\" throughout.",
+      "groups": [
+        {
+          "id": "mandate-status",
+          "title": "Mandate statusCode values",
+          "codes": [
+            {
+              "value": "003",
+              "name": "PENDING",
+              "meaning": "Pending. Created, but not yet authorised",
+              "action": ""
+            },
+            {
+              "value": "004",
+              "name": "VERIFIED",
+              "meaning": "Verified. The customer authorised it; waiting for the bank",
+              "action": ""
+            },
+            {
+              "value": "0",
+              "name": "APPROVED",
+              "meaning": "Approved. Ready to charge",
+              "action": ""
+            },
+            {
+              "value": "005",
+              "name": "REJECTED",
+              "meaning": "Rejected. The authorisation was declined",
+              "action": ""
+            },
+            {
+              "value": "006",
+              "name": "UNKNOWN",
+              "meaning": "Unknown. The processor can't confirm the status",
+              "action": ""
+            },
+            {
+              "value": "007",
+              "name": "NOT_FOUND",
+              "meaning": "Not found. No mandate matches the details",
+              "action": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "charge",
+      "title": "Direct Debit charge status codes",
+      "field": "data.statusCode",
+      "description": "The result of a charge against an approved mandate.",
+      "groups": [
+        {
+          "id": "charge-status",
+          "title": "Charge statusCode values",
+          "codes": [
+            {
+              "value": "0",
+              "name": "CHARGED",
+              "meaning": "Charged successfully.",
+              "action": ""
+            },
+            {
+              "value": "1",
+              "name": "PENDING",
+              "meaning": "Pending. Wait for the callback.",
+              "action": ""
+            },
+            {
+              "value": "-1",
+              "name": "INVALID",
+              "meaning": "Invalid: wrong details, expired mandate or limit exceeded.",
+              "action": ""
+            },
+            {
+              "value": "-4",
+              "name": "UNKNOWN",
+              "meaning": "Unknown. Check again before retrying.",
+              "action": ""
+            }
+          ]
+        }
+      ]
+    }
   ]
 }

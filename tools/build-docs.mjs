@@ -148,6 +148,7 @@ function nav(sections, groups, current) {
   items.push(`<div class="nav-group"><p class="nav-heading">Reference</p><ul class="nav-list">`);
   items.push(`<li><a href="reference.html"${current === "reference" ? ' aria-current="page"' : ""}>All operations</a></li>`);
   items.push(`<li><a href="webhooks.html"${current === "webhooks" ? ' aria-current="page"' : ""}>Webhooks</a></li>`);
+  items.push(`<li><a href="errors.html"${current === "errors" ? ' aria-current="page"' : ""}>Error codes</a></li>`);
   items.push(`</ul></div>`);
 
   return items.join("\n");
@@ -589,6 +590,80 @@ ${dataset.operations
   });
 }
 
+/* -------------------------------------------------------------------------- */
+/* Error codes                                                                 */
+/* -------------------------------------------------------------------------- */
+
+function codesPage(language, dataset) {
+  const families = dataset.codes ?? [];
+  const toc = families.length
+    ? `<nav class="toc" aria-label="On this page">
+  <p class="toc-heading">On this page</p>
+  <ul>
+${families
+  .map((family) => `    <li><a href="#codes-${escapeAttr(family.id)}">${escapeHtml(family.title)}</a></li>`)
+  .join("\n")}
+  </ul>
+</nav>`
+    : "";
+
+  const body = `<h1>Error codes</h1>
+<p class="lead">The code vocabularies Paga returns, and what each code means before you retry.</p>
+
+<div class="callout">
+  <p class="callout-title">Never resend an unknown outcome</p>
+  <p><code>-1</code>, <code>105</code> and <code>135</code> do not mean the money failed to move. Check the transaction status with the original reference number first — a new reference can pay twice. Wait five seconds before the first status check.</p>
+</div>
+
+${toc}
+
+${families
+  .map((family) => `<section id="codes-${escapeAttr(family.id)}" data-code-family="${escapeAttr(family.id)}">
+  <h2>${escapeHtml(family.title)}</h2>
+  <p>${prose(family.description)}</p>
+  <p>Response field: <code>${escapeHtml(family.field)}</code></p>
+
+${family.groups
+  .map((group) => `  <h3 id="codes-${escapeAttr(family.id)}-${escapeAttr(group.id)}">${escapeHtml(group.title)}</h3>
+  <div class="table-wrap">
+  <table>
+    <caption>${escapeHtml(group.title)} — ${group.codes.length} codes</caption>
+    <thead><tr><th scope="col">Code</th><th scope="col">Constant</th><th scope="col">Meaning</th><th scope="col">What to do</th></tr></thead>
+    <tbody>
+${group.codes
+  .map(
+    (code) =>
+      `      <tr id="code-${escapeAttr(family.id)}-${escapeAttr(code.value.replace(/[^0-9A-Za-z-]/g, "-"))}" data-code="${escapeAttr(code.value)}" data-constant="${escapeAttr(code.name)}"><td><code>${escapeHtml(code.value)}</code></td><td><code>${escapeHtml(code.name)}</code></td><td>${prose(code.meaning)}</td><td>${prose(code.action)}</td></tr>`,
+  )
+  .join("\n")}
+    </tbody>
+  </table>
+  </div>`)
+  .join("\n\n")}
+</section>`)
+  .join("\n\n")}
+
+<h2 id="next">Next</h2>
+<ul>
+  <li><a href="reference.html">All operations</a></li>
+  <li><a href="webhooks.html">Webhooks</a></li>
+  <li><a href="index.html">Getting started</a></li>
+</ul>`;
+
+  return page({
+    language,
+    dataset,
+    title: `Error codes — ${language.package}`,
+    description: `Every Paga error and status code, its SDK constant, and what to do next.`,
+    current: "errors",
+    body,
+  });
+}
+
+/* -------------------------------------------------------------------------- */
+/* Webhooks                                                                    */
+/* -------------------------------------------------------------------------- */
+
 function webhooksPage(language, dataset) {
   const body = `<h1>Webhooks</h1>
 <p class="lead">Paga's callbacks, and how to verify them.</p>
@@ -680,6 +755,9 @@ function llmsTxt(language, dataset) {
   lines.push(
     `- [Webhooks](${language.site}webhooks.html): Every callback, and how to verify it.`,
   );
+  lines.push(
+    `- [Error codes](${language.site}errors.html): Business response codes, Collect status codes, and Direct Debit mandate and charge codes.`,
+  );
   lines.push("");
 
   lines.push("## Operations");
@@ -704,6 +782,21 @@ function llmsTxt(language, dataset) {
   }
   lines.push("");
 
+  lines.push("## Error codes");
+  lines.push("");
+  for (const family of dataset.codes ?? []) {
+    lines.push(`### ${family.title} (field: ${family.field})`);
+    lines.push("");
+    for (const group of family.groups) {
+      lines.push(`#### ${group.title}`);
+      lines.push("");
+      for (const code of group.codes) {
+        lines.push(`- \`${code.value}\` \`${code.name}\` — ${code.meaning}${code.action ? ` ${code.action}` : ""}`);
+      }
+      lines.push("");
+    }
+  }
+
   return lines.join("\n");
 }
 
@@ -711,7 +804,7 @@ function sitemapXml(language, dataset) {
   const urls = ["index.html"];
   for (const group of dataset.groups) urls.push(`${group.id}.html`);
   for (const section of dataset.sections) urls.push(`${section.id}.html`);
-  urls.push("reference.html", "webhooks.html");
+  urls.push("reference.html", "webhooks.html", "errors.html");
 
   const entries = urls
     .map((url) => {
@@ -785,6 +878,7 @@ function main() {
   }
   pages.set("reference.html", referencePage(language, dataset));
   pages.set("webhooks.html", webhooksPage(language, dataset));
+  pages.set("errors.html", codesPage(language, dataset));
 
   for (const [name, html] of pages) {
     writeFileSync(join(out, name), html, "utf8");
